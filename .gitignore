@@ -1,0 +1,15 @@
+bin/
+obj/
+*.user
+*.suo
+*.session
+runtime/
+backups/
+.env
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.log
+.DS_Store
+Thumbs.db
