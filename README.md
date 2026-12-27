@@ -1,42 +1,37 @@
-# **Telegram Contact Transfer Script**
+# Telegram-Contact-Transfer v2 (C# / .NET 8)
 
-This Python script allows you to transfer your entire contact list from one Telegram account (a "source" account) to another ("destination" account).
+A fast, safe **C# (.NET 8)** CLI built on **`WTelegramClient`** and **`Spectre.Console`** for syncing Telegram contacts from a source account to a destination account — with deduplication, JSON backups, diff preview, `--dry-run`, and `FloodWait` retry handling.
 
-It works by logging into both accounts, fetching the contacts with phone numbers from the source, and importing them into the destination.
+> The original Python script is preserved in [`legacy/contact_transfer.py`](legacy/contact_transfer.py).
 
-## **Requirements**
+## What Changed in v2
 
-* Python 3.7+  
-* The telethon library
+- Complete rewrite on **.NET 8 + `WTelegramClient`** (single clean solution with xUnit tests).
+- **Automatic JSON backup** of source contacts before any write operation.
+- **Phone normalization & deduplication** against existing destination contacts so already-synced contacts are skipped.
+- **`--dry-run` preview mode** with a `Spectre.Console` diff summary table.
+- **Batched imports** (`--batch-size`, `--delay-ms`) with `420 FLOOD_WAIT` retries.
+- **Secret prompts** for API hashes and 2FA passwords; sessions stored in `runtime/` (gitignored).
 
-## **Installation**
+## Run
 
-1. Make sure you have Python installed.  
-2. Install the required library using pip:  
-   pip install telethon
+```bash
+cp .env.example .env   # Optional: set SRC_API_ID/HASH and DST_API_ID/HASH
 
-## **How to Use**
+# Preview diff without importing
+dotnet run --project src/TelegramContactTransfer -- --dry-run
 
-This script is designed to be user-friendly and will prompt you for all necessary information. You do **not** need to edit the .py file.
+# Sync with custom batching and backup path
+dotnet run --project src/TelegramContactTransfer -- --batch-size 50 --delay-ms 1500 --backup backups/contacts.json
+```
 
-### **Step 1: Get API Credentials**
+## Development
 
-You must have API credentials for **both** the source account and the destination account.
+```bash
+dotnet build
+dotnet test
+```
 
-1. Log in to your Telegram account at [my.telegram.org](https://my.telegram.org).  
-2. Go to "API development tools" and create a new application.  
-3. You will be given an api\_id and api\_hash.  
-4. **Repeat this process for your *other* account** so you have two sets of keys.
+## License
 
-### **Step 2: Run the Script**
-
-1. Open your terminal or command prompt.  
-2. Navigate to the directory where contact\_transfer.py is saved.  
-3. Run the script:  
-   python contact\_transfer.py
-
-4. The script will first ask for the api\_id and api\_hash for the **SOURCE** account (the one you are copying *from*).  
-5. It will then ask for your phone number, 2FA password, or login code for that account.  
-6. Next, it will ask for the api\_id and api\_hash for the **DESTINATION** account (the one you are copying *to*).  
-7. It will ask for the login details for that account.  
-8. Once both accounts are logged in, the script will automatically fetch and transfer the contacts.
+MIT
